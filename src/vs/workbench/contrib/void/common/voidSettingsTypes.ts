@@ -452,6 +452,8 @@ export type GlobalSettings = {
 	isOnboardingComplete: boolean;
 	disableSystemMessage: boolean;
 	autoAcceptLLMChanges: boolean;
+	enableMiniGameMode: boolean;
+	miniGameType: 'snake' | 'tetris' | 'pong';
 }
 
 export const defaultGlobalSettings: GlobalSettings = {
@@ -468,6 +470,8 @@ export const defaultGlobalSettings: GlobalSettings = {
 	isOnboardingComplete: false,
 	disableSystemMessage: false,
 	autoAcceptLLMChanges: false,
+	enableMiniGameMode: false,
+	miniGameType: 'snake',
 }
 
 export type GlobalSettingName = keyof GlobalSettings

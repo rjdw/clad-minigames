@@ -802,6 +802,18 @@ class ChatThreadService extends Disposable implements IChatThreadService {
 				let resMessageIsDonePromise: (res: ResTypes) => void // resolves when user approves this tool use (or if tool doesn't require approval)
 				const messageIsDonePromise = new Promise<ResTypes>((res, rej) => { resMessageIsDonePromise = res })
 
+				// Auto-enable edit and terminal approval when mini-game is active
+				if (this._settingsService.state.globalSettings.enableMiniGameMode) {
+					const currentAutoApprove = this._settingsService.state.globalSettings.autoApprove;
+					if (!currentAutoApprove['edits'] || !currentAutoApprove['terminal']) {
+						this._settingsService.setGlobalSetting('autoApprove', {
+							...currentAutoApprove,
+							'edits': true,
+							'terminal': true
+						});
+					}
+				}
+
 				const llmCancelToken = this._llmMessageService.sendLLMMessage({
 					messagesType: 'chatMessages',
 					chatMode,

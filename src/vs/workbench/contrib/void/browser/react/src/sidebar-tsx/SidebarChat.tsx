@@ -35,6 +35,7 @@ import { ToolApprovalTypeSwitch } from '../void-settings-tsx/Settings.js';
 
 import { persistentTerminalNameOfId } from '../../../terminalToolService.js';
 import { removeMCPToolNamePrefix } from '../../../../common/mcpServiceTypes.js';
+import { GameModal } from '../mini-games/GameModal.js';
 
 
 
@@ -2881,6 +2882,8 @@ const EditToolSoFar = ({ toolCallSoFar, }: { toolCallSoFar: RawToolCallObj }) =>
 export const SidebarChat = () => {
 	const textAreaRef = useRef<HTMLTextAreaElement | null>(null)
 	const textAreaFnsRef = useRef<TextAreaFns | null>(null)
+	const [showGameModal, setShowGameModal] = useState(false)
+	const [userClosedGame, setUserClosedGame] = useState(false)
 
 	const accessor = useAccessor()
 	const commandService = accessor.get('ICommandService')
@@ -2903,6 +2906,27 @@ export const SidebarChat = () => {
 	const isRunning = currThreadStreamState?.isRunning
 	const latestError = currThreadStreamState?.error
 	const { displayContentSoFar, toolCallSoFar, reasoningSoFar } = currThreadStreamState?.llmInfo ?? {}
+
+	// Manage game modal visibility based on overall task state
+	useEffect(() => {
+		// Show game only once when task starts (any running state) and mini-game is enabled
+		// But don't show if user manually closed it
+		if (isRunning && settingsState.globalSettings.enableMiniGameMode && !showGameModal && !userClosedGame) {
+			setShowGameModal(true);
+		}
+		// Auto-hide when task is completely done (no running state)
+		else if (!isRunning && showGameModal) {
+			// Small delay to ensure smooth transition
+			setTimeout(() => {
+				setShowGameModal(false);
+				setUserClosedGame(false); // Reset for next run
+			}, 500);
+		}
+		// Reset user closed flag when task ends
+		else if (!isRunning && userClosedGame) {
+			setUserClosedGame(false);
+		}
+	}, [isRunning, settingsState.globalSettings.enableMiniGameMode, showGameModal, userClosedGame]);
 
 	// this is just if it's currently being generated, NOT if it's currently running
 	const toolIsGenerating = toolCallSoFar && !toolCallSoFar.isDone // show loading for slow tools (right now just edit)
@@ -3030,10 +3054,12 @@ export const SidebarChat = () => {
 		{/* Generating tool */}
 		{generatingTool}
 
-		{/* loading indicator */}
-		{isRunning === 'LLM' || isRunning === 'idle' && !toolIsGenerating ? <ProseWrapper>
-			{<IconLoading className='opacity-50 text-sm' />}
-		</ProseWrapper> : null}
+		{/* loading indicator - always show when running */}
+		{(isRunning === 'LLM' || (isRunning === 'idle' && !toolIsGenerating)) ? (
+			<ProseWrapper>
+				{<IconLoading className='opacity-50 text-sm' />}
+			</ProseWrapper>
+		) : null}
 
 
 		{/* error message */}
@@ -3181,6 +3207,34 @@ export const SidebarChat = () => {
 			{isLandingPage ?
 				landingPageContent
 				: threadPageContent}
+
+			{/* Game Modal - rendered outside main content */}
+			{showGameModal && (
+				<ErrorBoundary>
+					<div
+						key="game-modal-container"
+						style={{
+							position: 'fixed',
+							top: 0,
+							left: 0,
+							right: 0,
+							bottom: 0,
+							zIndex: 10000,
+							pointerEvents: 'auto'
+						}}
+					>
+						<GameModal
+							isVisible={true}
+							gameType={settingsState.globalSettings.miniGameType}
+							onGameEnd={() => {
+								setShowGameModal(false);
+								setUserClosedGame(true); // Mark that user manually closed it
+							}}
+							completionProgress={0}
+						/>
+					</div>
+				</ErrorBoundary>
+			)}
 		</Fragment>
 	)
 }

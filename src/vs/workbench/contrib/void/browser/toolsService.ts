@@ -3,6 +3,8 @@ import { URI } from '../../../../base/common/uri.js'
 import { IFileService } from '../../../../platform/files/common/files.js'
 import { registerSingleton, InstantiationType } from '../../../../platform/instantiation/common/extensions.js'
 import { createDecorator, IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js'
+import { VSBuffer } from '../../../../base/common/buffer.js'
+import { dirname } from '../../../../base/common/path.js'
 import { IWorkspaceContextService } from '../../../../platform/workspace/common/workspace.js'
 import { QueryBuilder } from '../../../services/search/common/queryBuilder.js'
 import { ISearchService } from '../../../services/search/common/search.js'
@@ -411,12 +413,27 @@ export class ToolsService implements IToolsService {
 			},
 
 			rewrite_file: async ({ uri, newContent }) => {
-				await voidModelService.initializeModel(uri)
-				if (this.commandBarService.getStreamState(uri) === 'streaming') {
-					throw new Error(`Another LLM is currently making changes to this file. Please stop streaming for now and ask the user to resume later.`)
+				// Check if file exists
+				const fileExists = await fileService.exists(uri);
+
+				if (!fileExists) {
+					// Create parent directory if it doesn't exist
+					const parentDir = uri.with({ path: dirname(uri.path) });
+					if (!await fileService.exists(parentDir)) {
+						await fileService.createFolder(parentDir);
+					}
+					// Write the file with content
+					await fileService.writeFile(uri, VSBuffer.fromString(newContent));
+				} else {
+					// File exists, use the normal flow
+					await voidModelService.initializeModel(uri)
+					if (this.commandBarService.getStreamState(uri) === 'streaming') {
+						throw new Error(`Another LLM is currently making changes to this file. Please stop streaming for now and ask the user to resume later.`)
+					}
+					await editCodeService.callBeforeApplyOrEdit(uri)
+					editCodeService.instantlyRewriteFile({ uri, newContent })
 				}
-				await editCodeService.callBeforeApplyOrEdit(uri)
-				editCodeService.instantlyRewriteFile({ uri, newContent })
+
 				// at end, get lint errors
 				const lintErrorsPromise = Promise.resolve().then(async () => {
 					await timeout(2000)

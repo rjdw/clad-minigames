@@ -49,6 +49,7 @@ type SendChatParams_Internal = InternalCommonMessageParams & {
 	separateSystemMessage: string | undefined;
 	chatMode: ChatMode | null;
 	mcpTools: InternalToolInfo[] | undefined;
+	disableStreaming?: boolean;
 }
 type SendFIMParams_Internal = InternalCommonMessageParams & { messages: LLMFIMMessage; separateSystemMessage: string | undefined; }
 export type ListParams_Internal<ModelResponse> = ModelListParams<ModelResponse>
@@ -270,7 +271,7 @@ const rawToolCallObjOfAnthropicParams = (toolBlock: Anthropic.Messages.ToolUseBl
 // ------------ OPENAI-COMPATIBLE ------------
 
 
-const _sendOpenAICompatibleChat = async ({ messages, onText, onFinalMessage, onError, settingsOfProvider, modelSelectionOptions, modelName: modelName_, _setAborter, providerName, chatMode, separateSystemMessage, overridesOfModel, mcpTools }: SendChatParams_Internal) => {
+const _sendOpenAICompatibleChat = async ({ messages, onText, onFinalMessage, onError, settingsOfProvider, modelSelectionOptions, modelName: modelName_, _setAborter, providerName, chatMode, separateSystemMessage, overridesOfModel, mcpTools, disableStreaming }: SendChatParams_Internal) => {
 	const {
 		modelName,
 		specialToolFormat,
@@ -301,6 +302,52 @@ const _sendOpenAICompatibleChat = async ({ messages, onText, onFinalMessage, onE
 		// Required to select the model
 		(openai as AzureOpenAI).deploymentName = modelName;
 	}
+
+	// Handle non-streaming mode
+	if (disableStreaming) {
+		const options: OpenAI.Chat.Completions.ChatCompletionCreateParamsNonStreaming = {
+			model: modelName,
+			messages: messages as any,
+			stream: false,
+			...nativeToolsObj,
+			...additionalOpenAIPayload
+		}
+
+		openai.chat.completions
+			.create(options)
+			.then(async response => {
+				const fullText = response.choices[0]?.message?.content ?? ''
+				const toolCalls = response.choices[0]?.message?.tool_calls
+
+				let toolCall: RawToolCallObj | undefined
+				if (toolCalls && toolCalls.length > 0) {
+					const firstTool = toolCalls[0]
+					toolCall = rawToolCallObjOfParamsStr(
+						firstTool.function.name,
+						firstTool.function.arguments,
+						firstTool.id
+					) ?? undefined
+				}
+
+				const toolCallObj = toolCall ? { toolCall } : {}
+				onFinalMessage({
+					fullText,
+					fullReasoning: '',
+					anthropicReasoning: null,
+					...toolCallObj
+				});
+			})
+			.catch(error => {
+				if (error instanceof OpenAI.APIError && error.status === 401) {
+					onError({ message: invalidApiKeyMessage(providerName), fullError: error });
+				} else {
+					onError({ message: error + '', fullError: error });
+				}
+			})
+		return;
+	}
+
+	// Streaming mode (existing code)
 	const options: OpenAI.Chat.Completions.ChatCompletionCreateParamsStreaming = {
 		model: modelName,
 		messages: messages as any,
@@ -455,7 +502,7 @@ const anthropicTools = (chatMode: ChatMode | null, mcpTools: InternalToolInfo[] 
 
 
 // ------------ ANTHROPIC ------------
-const sendAnthropicChat = async ({ messages, providerName, onText, onFinalMessage, onError, settingsOfProvider, modelSelectionOptions, overridesOfModel, modelName: modelName_, _setAborter, separateSystemMessage, chatMode, mcpTools }: SendChatParams_Internal) => {
+const sendAnthropicChat = async ({ messages, providerName, onText, onFinalMessage, onError, settingsOfProvider, modelSelectionOptions, overridesOfModel, modelName: modelName_, _setAborter, separateSystemMessage, chatMode, mcpTools, disableStreaming }: SendChatParams_Internal) => {
 	const {
 		modelName,
 		specialToolFormat,
@@ -484,6 +531,47 @@ const sendAnthropicChat = async ({ messages, providerName, onText, onFinalMessag
 		dangerouslyAllowBrowser: true
 	});
 
+	// Handle non-streaming mode
+	if (disableStreaming) {
+		anthropic.messages.create({
+			system: separateSystemMessage ?? undefined,
+			messages: messages as AnthropicLLMChatMessage[],
+			model: modelName,
+			max_tokens: maxTokens ?? 4_096, // anthropic requires this
+			...includeInPayload,
+			...nativeToolsObj,
+		})
+			.then(response => {
+				const fullText = response.content
+					.filter(block => block.type === 'text')
+					.map(block => (block as any).text)
+					.join('');
+
+				const toolUseBlocks = response.content.filter(block => block.type === 'tool_use');
+				let toolCall: RawToolCallObj | undefined;
+				if (toolUseBlocks.length > 0) {
+					toolCall = rawToolCallObjOfAnthropicParams(toolUseBlocks[0] as Anthropic.Messages.ToolUseBlock) ?? undefined;
+				}
+
+				const toolCallObj = toolCall ? { toolCall } : {};
+				onFinalMessage({
+					fullText,
+					fullReasoning: '',
+					anthropicReasoning: null,
+					...toolCallObj
+				});
+			})
+			.catch(error => {
+				if (error instanceof Anthropic.APIError && error.status === 401) {
+					onError({ message: invalidApiKeyMessage(providerName), fullError: error });
+				} else {
+					onError({ message: error + '', fullError: error });
+				}
+			});
+		return;
+	}
+
+	// Streaming mode (existing code)
 	const stream = anthropic.messages.stream({
 		system: separateSystemMessage ?? undefined,
 		messages: messages as AnthropicLLMChatMessage[],

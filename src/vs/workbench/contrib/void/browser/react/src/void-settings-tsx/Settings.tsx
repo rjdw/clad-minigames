@@ -1341,6 +1341,53 @@ export const Settings = () => {
 
 
 
+										{/* Mini-Game Section */}
+										<div className='w-full'>
+											<h4 className={`text-base`}>Mini-Game</h4>
+											<div className='text-sm text-void-fg-3 mt-1'>{`Play a game while waiting for AI completions.`}</div>
+
+											<div className='my-2'>
+												{/* Enable Mini-Game Switch */}
+												<ErrorBoundary>
+													<div className='flex items-center gap-x-2 my-2'>
+														<VoidSwitch
+															size='xs'
+															value={settingsState.globalSettings.enableMiniGameMode}
+														onChange={(newVal) => {
+															voidSettingsService.setGlobalSetting('enableMiniGameMode', newVal);
+															// Auto-enable edit and terminal approval when mini-game is enabled
+															if (newVal) {
+																const currentAutoApprove = settingsState.globalSettings.autoApprove;
+																voidSettingsService.setGlobalSetting('autoApprove', {
+																	...currentAutoApprove,
+																	'edits': true,
+																	'terminal': true
+																});
+															}
+														}}
+														/>
+														<span className='text-void-fg-3 text-xs pointer-events-none'>{settingsState.globalSettings.enableMiniGameMode ? 'Enabled' : 'Disabled'}</span>
+													</div>
+												</ErrorBoundary>
+
+												{/* Game Type Dropdown */}
+												<ErrorBoundary>
+													<div className={`my-2 ${!settingsState.globalSettings.enableMiniGameMode ? 'hidden' : ''}`}>
+														<VoidCustomDropdownBox
+															className='text-xs text-void-fg-3 bg-void-bg-1 border border-void-border-1 rounded p-0.5 px-1'
+															value={settingsState.globalSettings.miniGameType}
+															onChangeOption={(option) => voidSettingsService.setGlobalSetting('miniGameType', option.value as 'snake' | 'tetris' | 'pong')}
+															options={[
+																{ value: 'snake', label: 'Snake' },
+																{ value: 'tetris', label: 'Tetris (Coming Soon)', disabled: true },
+																{ value: 'pong', label: 'Pong (Coming Soon)', disabled: true }
+															]}
+														/>
+													</div>
+												</ErrorBoundary>
+											</div>
+										</div>
+
 										<div className='w-full'>
 											<h4 className={`text-base`}>Editor</h4>
 											<div className='text-sm text-void-fg-3 mt-1'>{`Settings that control the visibility of Void suggestions in the code editor.`}</div>
