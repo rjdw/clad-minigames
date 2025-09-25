@@ -3204,37 +3204,68 @@ export const SidebarChat = () => {
 	return (
 		<Fragment key={threadId} // force rerender when change thread
 		>
-			{isLandingPage ?
-				landingPageContent
-				: threadPageContent}
+			<div style={{ position: 'relative', width: '100%', height: '100%' }}>
+				{isLandingPage ?
+					landingPageContent
+					: threadPageContent}
 
-			{/* Game Modal - rendered outside main content */}
+			{/* Game Modal - positioned based on overlay mode */}
 			{showGameModal && (
 				<ErrorBoundary>
-					<div
-						key="game-modal-container"
-						style={{
-							position: 'fixed',
-							top: 0,
-							left: 0,
-							right: 0,
-							bottom: 0,
-							zIndex: 10000,
-							pointerEvents: 'auto'
-						}}
-					>
-						<GameModal
-							isVisible={true}
-							gameType={settingsState.globalSettings.miniGameType}
-							onGameEnd={() => {
-								setShowGameModal(false);
-								setUserClosedGame(true); // Mark that user manually closed it
+					{settingsState.globalSettings.miniGameOverlayMode === 'fullscreen' ? (
+						// Fullscreen mode - render outside the sidebar
+						<div
+							key="game-modal-container-fullscreen"
+							style={{
+								position: 'fixed',
+								top: 0,
+								left: 0,
+								right: 0,
+								bottom: 0,
+								zIndex: 10000,
+								pointerEvents: 'auto'
 							}}
-							completionProgress={0}
-						/>
-					</div>
+						>
+							<GameModal
+								isVisible={true}
+								gameType={settingsState.globalSettings.miniGameType}
+								overlayMode="fullscreen"
+								onGameEnd={() => {
+									setShowGameModal(false);
+									setUserClosedGame(true); // Mark that user manually closed it
+								}}
+								completionProgress={0}
+							/>
+						</div>
+					) : (
+						// Sidebar mode - render within the sidebar container
+						<div
+							key="game-modal-container-sidebar"
+							style={{
+								position: 'absolute',
+								top: 0,
+								left: 0,
+								right: 0,
+								bottom: 0,
+								zIndex: 100,
+								pointerEvents: 'auto'
+							}}
+						>
+							<GameModal
+								isVisible={true}
+								gameType={settingsState.globalSettings.miniGameType}
+								overlayMode="sidebar"
+								onGameEnd={() => {
+									setShowGameModal(false);
+									setUserClosedGame(true); // Mark that user manually closed it
+								}}
+								completionProgress={0}
+							/>
+						</div>
+					)}
 				</ErrorBoundary>
 			)}
+			</div>
 		</Fragment>
 	)
 }

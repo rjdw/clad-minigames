@@ -2,22 +2,67 @@ import React, { useEffect, useState, useRef } from 'react';
 
 export interface GameModalProps {
 	isVisible: boolean;
-	gameType: 'snake' | 'tetris' | 'pong';
+	gameType: 'snake' | 'tetris' | 'pong' | 'youtube-shorts';
 	onGameEnd?: () => void;
 	completionProgress?: number; // 0-100
+	overlayMode?: 'fullscreen' | 'sidebar'; // New prop
 }
 
 export const GameModal: React.FC<GameModalProps> = ({
 	isVisible,
 	gameType,
 	onGameEnd,
-	completionProgress = 0
+	completionProgress = 0,
+	overlayMode = 'fullscreen'
 }) => {
 	const [isClosing, setIsClosing] = useState(false);
 	const [iframeSrc, setIframeSrc] = useState<string>('');
+	const [currentVideoIndex, setCurrentVideoIndex] = useState(0);
 	const modalRef = useRef<HTMLDivElement>(null);
 	const iframeRef = useRef<HTMLIFrameElement>(null);
 	const isMountedRef = useRef(false);
+
+	// Curated list of YouTube Shorts IDs with descriptions
+	const youtubeShortsVideos = [
+		{ id: 'Og8kdQVBxsU', title: 'Short 1' },
+		{ id: '3MbofA6X4Sc', title: 'Short 2' },
+		{ id: 'XyNv1LRIoas', title: 'Short 3' },
+		{ id: 'sCVgKoyDH2o', title: 'Short 4' },
+		{ id: 'eKkIpY4eY6s', title: 'Short 5' },
+		{ id: 'LQdto-xGUTQ', title: 'Short 6' },
+		{ id: 'wunNUIyFSGY', title: 'Short 7' },
+		{ id: 'MNa1cRL77po', title: 'Short 8' }
+	];
+
+	// For backward compatibility
+	const youtubeShortsIds = youtubeShortsVideos.map(v => v.id);
+
+	// Navigation functions for YouTube Shorts
+	const nextVideo = () => {
+		setCurrentVideoIndex((prev) => (prev + 1) % youtubeShortsIds.length);
+	};
+
+	const previousVideo = () => {
+		setCurrentVideoIndex((prev) => (prev - 1 + youtubeShortsIds.length) % youtubeShortsIds.length);
+	};
+
+	// Keyboard navigation for YouTube Shorts
+	useEffect(() => {
+		if (gameType !== 'youtube-shorts' || !isVisible) return;
+
+		const handleKeyPress = (e: KeyboardEvent) => {
+			if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
+				e.preventDefault();
+				nextVideo();
+			} else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+				e.preventDefault();
+				previousVideo();
+			}
+		};
+
+		window.addEventListener('keydown', handleKeyPress);
+		return () => window.removeEventListener('keydown', handleKeyPress);
+	}, [gameType, isVisible, currentVideoIndex]);
 
 	useEffect(() => {
 		if (!isVisible && !isClosing) {
@@ -46,7 +91,16 @@ export const GameModal: React.FC<GameModalProps> = ({
 		if (isVisible && isMountedRef.current) {
 			console.log('GameModal: Creating game content');
 
-			// HTML body content (no scripts)
+			// Handle YouTube Shorts differently
+			if (gameType === 'youtube-shorts') {
+				// For YouTube Shorts, just set the iframe src directly
+				const videoId = youtubeShortsIds[currentVideoIndex];
+				const youtubeUrl = `https://www.youtube.com/embed/${videoId}?autoplay=1&loop=1&playlist=${videoId}`;
+				setIframeSrc(youtubeUrl);
+				return;
+			}
+
+			// HTML body content for games (no scripts)
 			const htmlBodyContent = `
 	<div class="game-container">
 		<div class="score">Score: <span id="score">0</span></div>
@@ -378,43 +432,72 @@ ${htmlBodyContent}
 				URL.revokeObjectURL(scriptBlobUrl);
 			}
 		};
-	}, [isVisible, gameType]);
+	}, [isVisible, gameType, currentVideoIndex]);
 
 	if (!isVisible && !isClosing) {
 		return null;
 	}
+
+	// Different styles for fullscreen vs sidebar
+	const overlayStyles = overlayMode === 'fullscreen' ? {
+		position: 'fixed' as const,
+		top: 0,
+		left: 0,
+		right: 0,
+		bottom: 0,
+		backgroundColor: 'rgba(0, 0, 0, 0.95)',
+		display: 'flex',
+		flexDirection: 'column' as const,
+		alignItems: 'center',
+		justifyContent: 'center',
+		zIndex: 9999,
+		opacity: isClosing ? 0 : 1,
+		transition: 'opacity 0.3s ease-in-out',
+		backdropFilter: 'blur(5px)',
+		outline: 'none'
+	} : {
+		position: 'absolute' as const,
+		top: 0,
+		left: 0,
+		right: 0,
+		bottom: 0,
+		backgroundColor: 'rgba(0, 0, 0, 0.95)',
+		display: 'flex',
+		flexDirection: 'column' as const,
+		alignItems: 'center',
+		justifyContent: 'center',
+		zIndex: 10,
+		opacity: isClosing ? 0 : 1,
+		transition: 'opacity 0.3s ease-in-out',
+		outline: 'none'
+	};
+
+	const containerStyles = overlayMode === 'fullscreen' ? {
+		width: '90%',
+		maxWidth: '800px',
+		height: '90%',
+		maxHeight: '700px',
+		backgroundColor: '#1e1e1e',
+		borderRadius: '8px',
+		padding: '20px',
+	} : {
+		width: 'calc(100% - 20px)',
+		margin: '10px',
+		height: 'calc(100% - 20px)',
+		backgroundColor: '#1e1e1e',
+		borderRadius: '8px',
+		padding: '15px',
+	};
 
 	return (
 		<div
 			ref={modalRef}
 			className={`game-modal-overlay ${isClosing ? 'closing' : ''}`}
 			tabIndex={-1}
-			style={{
-				position: 'fixed',
-				top: 0,
-				left: 0,
-				right: 0,
-				bottom: 0,
-				backgroundColor: 'rgba(0, 0, 0, 0.95)',
-				display: 'flex',
-				flexDirection: 'column',
-				alignItems: 'center',
-				justifyContent: 'center',
-				zIndex: 9999,
-				opacity: isClosing ? 0 : 1,
-				transition: 'opacity 0.3s ease-in-out',
-				backdropFilter: 'blur(5px)',
-				outline: 'none'
-			}}
+			style={overlayStyles}
 		>
 			<div style={{
-				width: '90%',
-				maxWidth: '800px',
-				height: '90%',
-				maxHeight: '700px',
-				backgroundColor: '#1e1e1e',
-				borderRadius: '8px',
-				padding: '20px',
+				...containerStyles,
 				boxShadow: '0 0 40px rgba(0, 0, 0, 0.8)',
 				display: 'flex',
 				flexDirection: 'column',
@@ -510,26 +593,102 @@ ${htmlBodyContent}
 					position: 'relative'
 				}}>
 					{iframeSrc ? (
-						<iframe
+						<div style={{
+							display: 'flex',
+							flexDirection: 'column',
+							alignItems: 'center',
+							justifyContent: 'center',
+							width: '100%',
+							height: '100%',
+							position: 'relative'
+						}}>
+							{/* YouTube Shorts navigation buttons */}
+							{gameType === 'youtube-shorts' && (
+								<div style={{
+									display: 'flex',
+									gap: overlayMode === 'sidebar' ? '10px' : '20px',
+									marginBottom: overlayMode === 'sidebar' ? '5px' : '10px',
+									zIndex: 10
+								}}>
+									<button
+										onClick={previousVideo}
+										style={{
+											padding: overlayMode === 'sidebar' ? '4px 8px' : '8px 16px',
+											backgroundColor: '#333',
+											color: '#fff',
+											border: 'none',
+											borderRadius: '4px',
+											cursor: 'pointer',
+											fontSize: overlayMode === 'sidebar' ? '12px' : '14px',
+											display: 'flex',
+											alignItems: 'center',
+											gap: '3px'
+										}}
+										onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#444'}
+										onMouseLeave={(e) => e.currentTarget.style.backgroundColor = '#333'}
+									>
+										⬆️ {overlayMode === 'sidebar' ? '' : 'Previous'}
+									</button>
+									<span style={{
+										color: '#888',
+										fontSize: overlayMode === 'sidebar' ? '12px' : '14px',
+										display: 'flex',
+										alignItems: 'center'
+									}}>
+										{currentVideoIndex + 1} / {youtubeShortsIds.length}
+									</span>
+									<button
+										onClick={nextVideo}
+										style={{
+											padding: overlayMode === 'sidebar' ? '4px 8px' : '8px 16px',
+											backgroundColor: '#333',
+											color: '#fff',
+											border: 'none',
+											borderRadius: '4px',
+											cursor: 'pointer',
+											fontSize: overlayMode === 'sidebar' ? '12px' : '14px',
+											display: 'flex',
+											alignItems: 'center',
+											gap: '3px'
+										}}
+										onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#444'}
+										onMouseLeave={(e) => e.currentTarget.style.backgroundColor = '#333'}
+									>
+										{overlayMode === 'sidebar' ? '' : 'Next'} ⬇️
+									</button>
+								</div>
+							)}
+							<iframe
 							ref={iframeRef}
 							src={iframeSrc}
 							style={{
-								width: '100%',
-								height: '100%',
+								width: gameType === 'youtube-shorts' && overlayMode === 'fullscreen'
+									? '360px' // YouTube Shorts aspect ratio
+									: '100%',
+								height: gameType === 'youtube-shorts' && overlayMode === 'fullscreen'
+									? '640px' // 9:16 aspect ratio for Shorts
+									: '100%',
 								border: 'none',
 								borderRadius: '4px',
 								backgroundColor: '#1e1e1e'
 							}}
-							title="Snake Game"
-							sandbox="allow-scripts allow-same-origin"
+							title={gameType === 'youtube-shorts' ? 'YouTube Shorts' : 'Snake Game'}
+							sandbox={gameType === 'youtube-shorts'
+								? undefined // YouTube needs full permissions
+								: "allow-scripts allow-same-origin"}
+							allow={gameType === 'youtube-shorts'
+								? "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+								: undefined}
+							allowFullScreen={gameType === 'youtube-shorts'}
 							onLoad={() => {
 								console.log('GameModal: iframe loaded');
-								// Focus iframe when it loads
-								if (iframeRef.current && iframeRef.current.contentWindow) {
+								// Focus iframe when it loads (only for games, not YouTube)
+								if (gameType !== 'youtube-shorts' && iframeRef.current && iframeRef.current.contentWindow) {
 									iframeRef.current.contentWindow.focus();
 								}
 							}}
 						/>
+						</div>
 					) : (
 						<div style={{
 							width: '100%',

@@ -9,7 +9,7 @@ import { registerSingleton, InstantiationType } from '../../../../platform/insta
 import { ILogService } from '../../../../platform/log/common/log.js';
 
 export interface IGameService {
-	showGame(gameType: 'snake' | 'tetris' | 'pong'): void;
+	showGame(gameType: 'snake' | 'tetris' | 'pong' | 'youtube-shorts'): void;
 	hideGame(): void;
 	isGameActive(): boolean;
 	updateProgress(progress: number): void;
@@ -20,6 +20,8 @@ export const IGameService = createDecorator<IGameService>('gameService');
 export class GameService extends Disposable implements IGameService {
 	private _gameContainer: HTMLElement | null = null;
 	private _isGameActive: boolean = false;
+	private _currentGameType: 'snake' | 'tetris' | 'pong' | 'youtube-shorts' | null = null;
+	private _progressUpdateCallback: ((progress: number) => void) | null = null;
 
 	constructor(
 		@ILogService private readonly _logService: ILogService
@@ -27,7 +29,7 @@ export class GameService extends Disposable implements IGameService {
 		super();
 	}
 
-	showGame(gameType: 'snake' | 'tetris' | 'pong'): void {
+	showGame(gameType: 'snake' | 'tetris' | 'pong' | 'youtube-shorts'): void {
 		if (this._isGameActive) {
 			this._logService.warn('Game is already active');
 			return;

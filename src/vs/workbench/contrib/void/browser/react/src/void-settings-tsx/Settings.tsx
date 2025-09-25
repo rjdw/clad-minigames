@@ -1373,15 +1373,47 @@ export const Settings = () => {
 												{/* Game Type Dropdown */}
 												<ErrorBoundary>
 													<div className={`my-2 ${!settingsState.globalSettings.enableMiniGameMode ? 'hidden' : ''}`}>
+														<div className='text-xs text-void-fg-3 mb-1'>Game Type</div>
 														<VoidCustomDropdownBox
 															className='text-xs text-void-fg-3 bg-void-bg-1 border border-void-border-1 rounded p-0.5 px-1'
-															value={settingsState.globalSettings.miniGameType}
-															onChangeOption={(option) => voidSettingsService.setGlobalSetting('miniGameType', option.value as 'snake' | 'tetris' | 'pong')}
-															options={[
-																{ value: 'snake', label: 'Snake' },
-																{ value: 'tetris', label: 'Tetris (Coming Soon)', disabled: true },
-																{ value: 'pong', label: 'Pong (Coming Soon)', disabled: true }
-															]}
+															selectedOption={settingsState.globalSettings.miniGameType}
+															options={['snake', 'youtube-shorts', 'tetris', 'pong']}
+															onChangeOption={(option) => voidSettingsService.setGlobalSetting('miniGameType', option)}
+															getOptionDisplayName={(option) => {
+																switch(option) {
+																	case 'snake': return 'Snake';
+																	case 'youtube-shorts': return 'YouTube Shorts';
+																	case 'tetris': return 'Tetris (Coming Soon)';
+																	case 'pong': return 'Pong (Coming Soon)';
+																	default: return option;
+																}
+															}}
+															getOptionDropdownName={(option) => {
+																switch(option) {
+																	case 'snake': return 'Snake';
+																	case 'youtube-shorts': return 'YouTube Shorts';
+																	case 'tetris': return 'Tetris (Coming Soon)';
+																	case 'pong': return 'Pong (Coming Soon)';
+																	default: return option;
+																}
+															}}
+															getOptionsEqual={(a, b) => a === b}
+														/>
+													</div>
+												</ErrorBoundary>
+
+												{/* Overlay Mode Dropdown */}
+												<ErrorBoundary>
+													<div className={`my-2 ${!settingsState.globalSettings.enableMiniGameMode ? 'hidden' : ''}`}>
+														<div className='text-xs text-void-fg-3 mb-1'>Overlay Mode</div>
+														<VoidCustomDropdownBox
+															className='text-xs text-void-fg-3 bg-void-bg-1 border border-void-border-1 rounded p-0.5 px-1'
+															selectedOption={settingsState.globalSettings.miniGameOverlayMode || 'fullscreen'}
+															options={['fullscreen', 'sidebar']}
+															onChangeOption={(option) => voidSettingsService.setGlobalSetting('miniGameOverlayMode', option)}
+															getOptionDisplayName={(option) => option === 'fullscreen' ? 'Full Screen' : 'Sidebar Only'}
+															getOptionDropdownName={(option) => option === 'fullscreen' ? 'Full Screen' : 'Sidebar Only'}
+															getOptionsEqual={(a, b) => a === b}
 														/>
 													</div>
 												</ErrorBoundary>
