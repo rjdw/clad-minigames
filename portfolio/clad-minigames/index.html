@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Clad Minigames • Hello World Portfolio</title>
+    <meta
+      name="description"
+      content="Clad Minigames presents a modern hello world experience: immersive micro-interactions, playful animations, and responsive design for every screen."
+    />
+    <meta property="og:title" content="Clad Minigames • Hello World Portfolio" />
+    <meta
+      property="og:description"
+      content="Explore a futuristic hello world showcase featuring interactive highlights, responsive design, and thoughtfully crafted polish."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="assets/logo.svg" />
+    <meta name="theme-color" content="#6735FF" />
+    <link rel="canonical" href="https://clad-minigames.example/hello-world" />
+    <link rel="icon" type="image/svg+xml" href="assets/logo.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="scroll-progress" aria-hidden="true">
+      <span class="scroll-progress__bar"></span>
+    </div>
+
+    <div class="background-glow" aria-hidden="true"></div>
+    <div class="background-grid" aria-hidden="true"></div>
+
+    <header class="site-header">
+      <a class="brand" href="#hero" aria-label="Clad Minigames home">
+        <span class="brand__mark" aria-hidden="true">CM</span>
+        <span class="brand__text">
+          <span class="brand__title">Clad Minigames</span>
+          <span class="brand__subtitle">hello world edition</span>
+        </span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary">
+        <button class="site-nav__toggle" aria-expanded="false" aria-controls="site-nav-list">
+          <span class="sr-only">Toggle navigation</span>
+          <span class="site-nav__bar"></span>
+          <span class="site-nav__bar"></span>
+        </button>
+        <ul id="site-nav-list" class="site-nav__list">
+          <li><a href="#vision">Vision</a></li>
+          <li><a href="#highlights">Highlights</a></li>
+          <li><a href="#timeline">Timeline</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ul>
+      </nav>
+    </header>
+
+    <main>
+      <section id="hero" class="hero">
+        <div class="hero__content">
+          <p class="eyebrow">hello, world</p>
+          <h1>
+            A portfolio crafted for <span class="text-gradient">playful ingenuity</span>
+          </h1>
+          <p class="hero__lead">
+            We design micro-games and interactive moments that make every wait state feel delightful. This hello world experience previews the tactile polish, kinetic visuals, and thoughtful systems that power the Clad Minigames universe.
+          </p>
+          <div class="hero__cta">
+            <a class="button button--primary" href="#highlights" data-scroll-to>
+              Explore the showcase
+            </a>
+            <a class="button button--ghost" href="#contact" data-scroll-to>
+              Request a collaboration
+            </a>
+          </div>
+          <div class="hero__tags" role="list">
+            <span role="listitem">Realtime delight</span>
+            <span role="listitem">Responsive artistry</span>
+            <span role="listitem">Human-centric motion</span>
+          </div>
+        </div>
+        <div class="hero__visual" aria-hidden="true">
+          <div class="hello-card">
+            <div class="hello-card__header">
+              <div class="status-dot"></div>
+              <div class="code-pill">console.log</div>
+              <div class="code-pill">async hello</div>
+            </div>
+            <pre class="hello-card__code"><code><span class="code-comment">// Clad hello world pipeline</span>
+const greeting = [
+  "✨ kinetic introductions",
+  "🎮 adaptive difficulty",
+  "🌌 immersive ambience"
+];
+
+const spotlight = document.querySelector('#hero');
+
+const init = () => {
+  greeting.forEach(render);
+  celebrate("Hello, world! 🌍");
+};
+
+init();
+</code></pre>
+            <div class="hello-card__footer">
+              <span class="hello-card__label">Now playing</span>
+              <span class="hello-card__track" data-rotate>Immersive onboarding</span>
+            </div>
+          </div>
+          <div class="floating-badge floating-badge--north">99.9% uptime of joy</div>
+          <div class="floating-badge floating-badge--south">Made for moments between the clicks</div>
+        </div>
+      </section>
+
+      <section id="vision" class="section section--glass">
+        <div class="section__header">
+          <p class="eyebrow">Our approach</p>
+          <h2>Interactivity that feels like magic, engineered for humans</h2>
+          <p class="section__lead">
+            Clad Minigames blends design, engineering, and narrative to transform waiting into play. Each touchpoint merges lush aesthetics with metrics-driven insights.
+          </p>
+        </div>
+        <div class="feature-grid">
+          <article class="feature-card">
+            <h3>Micro-interactions</h3>
+            <p>Polished feedback loops with sub-100ms responses, easing transitions and rewarding curiosity.</p>
+            <span class="feature-card__meta">Adaptive glow states</span>
+          </article>
+          <article class="feature-card">
+            <h3>Composable systems</h3>
+            <p>Design tokens power consistent experiences across desktop, tablet, and mobile with ease.</p>
+            <span class="feature-card__meta">Theming in 12ms</span>
+          </article>
+          <article class="feature-card">
+            <h3>Motion with intent</h3>
+            <p>Purposeful animation enhances clarity, guiding focus across layered content and states.</p>
+            <span class="feature-card__meta">Cubic bezier mastery</span>
+          </article>
+        </div>
+      </section>
+
+      <section id="highlights" class="section">
+        <div class="section__header">
+          <p class="eyebrow">Highlights</p>
+          <h2>Hello world, reimagined as a living portfolio</h2>
+          <p class="section__lead">
+            Every highlight is crafted to demonstrate a real-world use case: onboarding, status states, and narrative storytelling layered with subtle delight.
+          </p>
+        </div>
+        <div class="highlight-grid">
+          <article class="highlight-card">
+            <span class="highlight-card__tag">01</span>
+            <h3>Kinetic onboarding</h3>
+            <p>Guided introductions with adaptive prompts, teaching controls through play and context.</p>
+            <ul>
+              <li>Animated tooltips</li>
+              <li>Progressive storytelling</li>
+              <li>Playful haptics ready</li>
+            </ul>
+          </article>
+          <article class="highlight-card">
+            <span class="highlight-card__tag">02</span>
+            <h3>Ambient storytelling</h3>
+            <p>Reactive backgrounds and soundscapes evolve with player actions, building emotional resonance.</p>
+            <ul>
+              <li>Dynamic gradients</li>
+              <li>Responsive lighting</li>
+              <li>Audio hooks optional</li>
+            </ul>
+          </article>
+          <article class="highlight-card">
+            <span class="highlight-card__tag">03</span>
+            <h3>Insightful telemetry</h3>
+            <p>Privacy-first analytics capturing flow, friction, and delight to iterate with confidence.</p>
+            <ul>
+              <li>Session heatmaps</li>
+              <li>Moment scoring</li>
+              <li>Live iteration rituals</li>
+            </ul>
+          </article>
+        </div>
+      </section>
+
+      <section id="timeline" class="section section--glass">
+        <div class="section__header">
+          <p class="eyebrow">Launch timeline</p>
+          <h2>From concept to live in four focused sprints</h2>
+        </div>
+        <ol class="timeline">
+          <li>
+            <div class="timeline__dot"></div>
+            <div class="timeline__content">
+              <h3>Week 1 · Sonic blueprint</h3>
+              <p>Foundational research, tonal exploration, and core interaction mapping.</p>
+            </div>
+          </li>
+          <li>
+            <div class="timeline__dot"></div>
+            <div class="timeline__content">
+              <h3>Week 2 · Prototype cadence</h3>
+              <p>Playable flows with instrumented analytics, ready for stakeholder demos.</p>
+            </div>
+          </li>
+          <li>
+            <div class="timeline__dot"></div>
+            <div class="timeline__content">
+              <h3>Week 3 · Visual crescendo</h3>
+              <p>Motion polish, brand alignment, and accessibility sweeps across devices.</p>
+            </div>
+          </li>
+          <li>
+            <div class="timeline__dot"></div>
+            <div class="timeline__content">
+              <h3>Week 4 · Global launch</h3>
+              <p>Localization, performance tuning, and deployment pipelines for scale.</p>
+            </div>
+          </li>
+        </ol>
+      </section>
+
+      <section class="section section--accent">
+        <div class="cta" role="presentation">
+          <div class="cta__content">
+            <h2>Experience the playable hello world</h2>
+            <p>See how Clad Minigames transforms interstitial moments into memorable journeys.</p>
+          </div>
+          <a class="button button--inverse" href="#contact" data-scroll-to>Schedule a tour</a>
+        </div>
+      </section>
+
+      <section id="contact" class="section">
+        <div class="section__header">
+          <p class="eyebrow">Let&rsquo;s collaborate</p>
+          <h2>Bring playful sophistication to your next launch</h2>
+          <p class="section__lead">
+            We partner with visionary teams to prototype, playtest, and ship interactive experiences that keep audiences engaged.
+          </p>
+        </div>
+        <form class="contact-form" aria-label="Contact Clad Minigames">
+          <label>
+            <span>Name</span>
+            <input type="text" name="name" placeholder="Ada Lovelace" required />
+          </label>
+          <label>
+            <span>Email</span>
+            <input type="email" name="email" placeholder="hello@studio.com" required />
+          </label>
+          <label class="contact-form__full">
+            <span>Project vision</span>
+            <textarea name="message" rows="4" placeholder="Tell us about your upcoming release&hellip;" required></textarea>
+          </label>
+          <button class="button button--primary" type="submit">Send message</button>
+          <p class="contact-form__note">We respond within two business days.</p>
+        </form>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="site-footer__brand">
+        <span class="brand__mark brand__mark--small" aria-hidden="true">CM</span>
+        <span>Clad Minigames &middot; Hello World Portfolio</span>
+      </div>
+      <ul class="site-footer__links">
+        <li><a href="#vision">Vision</a></li>
+        <li><a href="#highlights">Highlights</a></li>
+        <li><a href="#timeline">Timeline</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+      <p class="site-footer__note">Crafted with accessibility, responsiveness, and motion best practices.</p>
+    </footer>
+
+    <script src="script.js" defer></script>
+  </body>
+</html>
